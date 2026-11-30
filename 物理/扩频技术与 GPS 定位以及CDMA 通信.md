@@ -1,6 +1,6 @@
 GPS 卫星的下发信号非常弱，地面接收其实很不容易。采用的方法是直接序列扩频的 DSSS （直接序列扩频）技术。手机 CDMA=码分多址 怎么做的? CDMA 手机通信也是用 DSSS原理，但不同的是，多个用户（手机）用不同的扩频码在同一个频段上通信，彼此互不干扰。
 
-这里先简叙. 
+这里先简述 
 
 - 首先是扩频码SA: 指的是一串fixed 二进制数的数字(bits 片段).
 - DSSS 就是对原始 bit 流里的所有 1, 用 SA 代替; 所有 0 用 SA补码替换. 这样 encoded 后的bit流就变长很多.
@@ -8,7 +8,9 @@ GPS 卫星的下发信号非常弱，地面接收其实很不容易。采用的�
 
 从这个描述可以看到, 难点有两个: 1. 绵延不断收到的流, 怎么切分出 SA 片段边界; 2. 多用户同时发送时, 怎么同步发送(SA对齐). 本质都是 SA 对齐问题.
 
-先说下 CDMA 扩频的误解: 不是信道的频率变宽如何如何(然后变频通信什么的), 也不是同一个频率下简单的原始 bit 简单重复多次(而是为了表示一个逻辑 bit, 用多个物理bit(wave层)来表示——这多个bit是0/1某种方式交错的) 
+先说下 CDMA "扩频"的误解: 不是信道的频率变宽如何如何(然后变频通信什么的), 也不是同一个频率下简单的原始 bit 简单重复多次 { 而是为了表示一个逻辑 bit, 需要用连续多个物理状态(wave层的采样串)来表示, 时间线上的这个状态叫一个 chip}
+
+gps 从wave 往外解码的小实验, 见 https://superzhangmch.github.io/tiny_tools/demo/computer_science/gps_chip_level_slide.html , 见文末.
 
 ----
 
@@ -268,3 +270,31 @@ bit流的一个 SA 码片段, 是每个设备的 SA 向量或者 SA补码向量�
 它用了扩频技术, 所以天生就难以支持单用户的高带宽(单用户的bit率很大, 但是有效负载低). 所以后来 4G、5G 不再用它.
 
 ----
+
+### demo: gps 从wave 往外解码的小实验
+
+https://superzhangmch.github.io/tiny_tools/demo/computer_science/gps_chip_level_slide.html , 其中依赖数据来源:
+- https://sourceforge.net/projects/gnss-sdr/files/data/GSoC_CTTC_capture_2012_07_26_4Msps_4ms.dat/download
+- IGS 广播星历（用来核对解出的星历）： https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2013/094/brdc0940.13n.Z
+
+设备接收到的是 1d 的 wave（天线上的一路电压），接收机把它分别与本地振荡器的 cos 和 −sin 混频、滤波、采样，转为两个分量（I、Q）的时间序列数据。然后就是从这个开始解码。其中我多不懂，只能按我的理解简记。
+
+gps 的卫星 PRN 码长 1023，对应 1ms 的时间的 1023 个 chip（每个 chip 约 1 微秒；录音是 4Msps 采样，每个 chip 约 3.9 个采样点，把落在同一个 chip 里的采样点加起来，就得到每个 chip 一个数）。
+
+因为速度多普勒什么的频率偏移，但是很大的速度（哪怕火箭速度），仍然可保证 1ms 内的 chip 数量变化远小于 1 个（不过累计时间后，可能 0.x 秒（火箭更短，十几毫秒），就不能按 1023 chips 来切分不相交的 matching window 了）。另外多普勒还会让载波相位不断旋转，dot product 之前要先把它去掉（所以要对多个候选的多普勒频率逐个试）。
+
+于是为了知道源源不断到来的数据怎么和 PRN 对应，只需要滑窗扫描就行——根据 cdma 原理，PRN 和滑窗内的 1023 个 chip 作 dot product，要么为 0，要么为 +/-1023。因为接收信号有破损，实际不是严格 0/1023，而是接近两端（对齐处约 1000，其余位置在 0 上下起伏，起伏约 ±90）。
+
+从上面 html 可看到，在 match 的那一个 point，dot product value 直接暴涨，而前一 chip，后一 chip，则迅速归于普通（一个 chip 只是 百万分之一秒！）——也就是 dot-product value 是针尖跳变，所以发现是否有这个 gps 卫星的信号只用检测尖峰就行了。
+
+跳变看下图:
+
+<img width="898" height="580" alt="image" src="https://github.com/user-attachments/assets/1b0982f3-60a1-4d53-8f1e-36a8d9360912" />
+
+<img width="1562" height="554" alt="image" src="https://github.com/user-attachments/assets/f8bbb3a5-d1c4-40a9-9419-f49a341e9ac1" />
+
+
+另外，因为 cdma 的原理，同一个信道上，多个卫星的数据可以都在并行，基本互不干扰（码近似正交，串扰很小）。那个 html 里看到也是这样，约 3ms（3000 个 chip）时间，5 个卫星每个都有 2 个尖峰，都检测到了。
+
+虽然 1s 内，按微秒（1/10^6 s）精度划分了 chip，但是 gps 每秒只能传输 50 bits。这是因为，每个 1ms 的 1023-chip window 只带 1 个 bit 的值，而为了保证从极其弱小的信号中解码信息，同一个 bit 会重复 20 次，因此 50 bits/s = 1000/20。上面例子中的实际数据看，每个 1023 matching window 都有数据残破，平均约 1/3 到 2/5 的 chip 读错。但是所有的 window 都是独自可解码的，20 倍冗余在这个例子上没发挥作用（信号够强；信号再弱它才有用）。
+

@@ -3,6 +3,8 @@
 - OPT 蒸馏发展过程中的两个重要关节点是: 2023年的 mini-LLM(它详细阐述了 loss 与 梯度怎么搞); 2026.01 的 thinkingmachines 的 blog(指出 mini-LLM 的简化版本就很有效).
 - 多专家做 OPD: 小米的MiMo-V2-Flash首先引入(并总结成了 MOPD 一文), 后来 kimi-k3, deepseek-v4 都用到了该法.
 
+note: 一般性蒸馏见: https://github.com/superzhangmch/learning_notes/blob/main/ML/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/%E8%92%B8%E9%A6%8F.md
+
 ----
 
 # Multi-teacher On-Policy Distillation (MOPD)

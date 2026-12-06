@@ -3,6 +3,15 @@
 - ELF: 《ELF: Embedded Language Flows》 https://arxiv.org/abs/2605.10938 by he-kaiming
 - cola: 《Continuous Latent Diffusion Language Model》 https://arxiv.org/abs/2605.06548 by 字节 
 
+ELF: 如下可以看到, 降噪生成时, 并不只是仅仅修改上一轮的几个词, 而是还可能增加、删除token, 从而导致连片内容发生平移(图中虚线是替换, 蓝线是因为insert/delete 导致的移动)
+
+<img width="768" alt="image" src="https://github.com/user-attachments/assets/ad3f268d-0353-4926-9be5-16a67e46f04d" />
+
+
+---
+
+by ai: 
+
 ## 0. 起点:两条看起来很像的管道
 
 **ELF**:`tokens → contextual embeddings → flow matching 去噪 → 最后一步 unembed → tokens`

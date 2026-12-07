@@ -2,6 +2,13 @@
 
 也就是说，只是根据 mel 谱，就差不多可以还原语音的。作语音合成也正是这么做的。
 
+mel 谱, 是原始语音的有损表示, 用于语音识别(asr)所丢失的没啥影响; tts 则理论上是有损伤需要model脑补一些出来的. 现在也有直接用原始 raw wav 做 asr/tts的. mel 丢弃的东西:
+- Phase. It keeps only the magnitude, |STFT|². This is the biggest loss. The phase can only be estimated, which is what Griffin-Lim does, and the estimate is imperfect. That causes the metallic, phasey sound.
+- Frequency detail. The 513 linear FFT bins get squeezed into 80 mel bands. At high frequencies one band covers hundreds of Hz, so the fine structure inside it, such as individual harmonics, is averaged away. Low frequencies are kept fairly well.
+- Quiet parts. The display clips everything more than 80 dB below the loudest point (top_db). The log/dB scale itself loses nothing.
+
+
+
 ----
 
 原始语音波形，可以提取频谱图【即 Spectrogram：对音频切成交叉的片段，每个片段作SFFT，从而得到该时间段的不同频率的振幅，然后画在一张图里，x坐标是时间，对应不同的片段，y坐标是频率，x-y坐标交叉点取不同颜色代表不同的振幅。也叫“语谱图”】。Mel谱，则是对频率做了非线性变换，使得更关注人耳敏感的频段。

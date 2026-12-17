@@ -11,6 +11,8 @@
   - The bomb **went off** unexpectedly.（炸弹意外爆炸了。）  
   - The lights suddenly **went off**.（灯突然熄灭了。）  
   - The milk has **gone off**.（牛奶变质了。）  
+- put off:推迟,延期。把事情"推离"当前时间点
+  - put off the meeting until Friday。
 
 ### **表示减少、取消、终止**  
 - **Call off**：取消  

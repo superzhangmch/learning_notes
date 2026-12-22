@@ -29,8 +29,8 @@ zᵣ = zₜ - (t-r) u(zₜ, r, t)
 平均速度要积分，没法直接当监督信号。把定义两边乘 (t−r) 再对 t 求导，得到**只含导数**的恒等式：
 
 ```
-u(zₜ, r, t) = v(zₜ, t) - (t-r) (d/dt)u(zₜ, r, t) 
-(d/dt)u = v⋅∇_z u + ∂ₜ u
+u(zₜ, r, t) = v(zₜ, t) - (t-r) (d/dt)u(zₜ, r, t)
+(d/dt)u = v⋅∇_z u + ∂ₜ u                  # 注意: v = dzₜ/dt = e - x = v; (d/dt)u(z, r, t) = (∇_z u)⋅(dzₜ/dt) + ∂ₜ u = v⋅∇_z u + ∂ₜ u 
 ```
 
 d/dt 是沿轨迹的全导数，用一次 JVP（前向模式求导，切向量取 (v, 0, 1)）和 u 一起算出来。把右边当目标、并对右边的 u stop-gradient：

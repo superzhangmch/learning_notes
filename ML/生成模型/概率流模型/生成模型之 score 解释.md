@@ -11,6 +11,8 @@ score = ∇ₓ log p(x), 是**对数据 x 求导**得到的向量场，指向"�
 
 可以把它理解成"以图像 x 为变量的某个 loss"的负梯度，也就是在图像空间里往低能量、高概率的地方下坡。Langevin 采样就是沿着 score 走，再加一点噪声。
 
+只用score 特性来做生成, 就是 score matching/ Langevin 采样的做法. 
+
 ### 概念来源
 
 | 时间 | 谁 | 内容 |
@@ -60,6 +62,8 @@ score = ∇ₓ log p(x), 是**对数据 x 求导**得到的向量场，指向"�
 - **扩散模型**：是 score-based。DDPM 预测的 ε 和 score 只差一个系数。
 - **FM**：形式上学的是速度 v，不是 score。但在高斯路径下二者等价(也就是source noise 分布是正态)。以线性路径 x_t = (1−t)x₀ + t·ε 为例：v(xₜ) = -(xₜ + t s(xₜ))/(1-t), 所以学到 v 就等于学到了 score，只是参数化方式不同。
   - 源分布不是高斯时（比如数据到数据，或者最优传输配对），路径上没有"加噪"结构，也就谈不上 score。
+
+diffusion / FM 都是 score based model. 所以除了当作 ODE 解方程来生成, 还可以根据 score 指引, 以 **Langevin 采样**的方法来生成.
 
 ### 总结
 
